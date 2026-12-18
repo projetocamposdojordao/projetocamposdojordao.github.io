@@ -1,0 +1,110 @@
+{%- comment -%}
+  SEO em Liquid puro (sem plugins): canonical, Open Graph, Twitter Card e JSON-LD.
+  Domínio base: site.url (definido em _config.yml).
+{%- endcomment -%}
+{%- assign seo_site_url = site.url | append: site.baseurl -%}
+{%- assign seo_url = page.url | absolute_url -%}
+{%- assign seo_is_post = false -%}
+{%- if page.layout == "post" -%}{%- assign seo_is_post = true -%}{%- endif -%}
+{%- assign seo_is_home = false -%}
+{%- if page.url == "/" -%}{%- assign seo_is_home = true -%}{%- endif -%}
+{%- if paginator and paginator.page > 1 and page.permalink == nil -%}{%- assign seo_paginated_home = true -%}{%- else -%}{%- assign seo_paginated_home = false -%}{%- endif -%}
+
+{%- assign seo_title = site.title -%}
+{%- if page.title and seo_is_home == false -%}{%- assign seo_title = page.title | append: " | " | append: site.title -%}
+{%- elsif seo_is_home -%}{%- assign seo_title = site.title | append: " | Notícias, turismo, eventos e guias" -%}
+{%- endif -%}
+{%- if seo_paginated_home -%}{%- assign seo_title = "Últimos posts – página " | append: paginator.page | append: " | " | append: site.title -%}{%- endif -%}
+
+{%- assign seo_desc = page.description | default: site.description | strip_html | strip_newlines | strip -%}
+
+{%- comment -%} Imagem social: imagem do post/página, senão fallback da categoria, senão padrão {%- endcomment -%}
+{%- assign seo_img = page.image -%}
+{%- if seo_img == nil or seo_img == "" -%}
+  {%- if seo_is_post -%}
+    {%- include post-category.html post=page -%}
+    {%- if cat_slug != "" -%}{%- assign seo_img = "/assets/images/thumbs/" | append: cat_slug | append: ".jpg" -%}
+    {%- else -%}{%- assign seo_img = "/assets/images/thumbs/padrao.jpg" -%}{%- endif -%}
+  {%- elsif page.category_key -%}
+    {%- assign seo_img = "/assets/images/thumbs/" | append: page.category_key | append: ".jpg" -%}
+  {%- else -%}
+    {%- assign seo_img = site.og_image | default: "/assets/images/campos-do-jordao-destaque.jpg" -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign seo_img_abs = seo_img | absolute_url -%}
+
+<title>{{ seo_title | escape }}</title>
+<meta name="description" content="{{ seo_desc | xml_escape }}">
+<link rel="canonical" href="{{ seo_url }}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+
+<meta property="og:site_name" content="{{ site.title | xml_escape }}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="{% if seo_is_post %}article{% else %}website{% endif %}">
+<meta property="og:title" content="{% if page.title and seo_is_home == false and seo_paginated_home == false %}{{ page.title | xml_escape }}{% else %}{{ seo_title | xml_escape }}{% endif %}">
+<meta property="og:description" content="{{ seo_desc | xml_escape }}">
+<meta property="og:url" content="{{ seo_url }}">
+<meta property="og:image" content="{{ seo_img_abs }}">
+<meta property="og:image:alt" content="{% if page.title %}{{ page.title | xml_escape }}{% else %}{{ site.title | xml_escape }}{% endif %}">
+{%- if seo_is_post %}
+<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+{%- include post-category.html post=page %}
+{%- if cat_slug != "" %}
+<meta property="article:section" content="{{ cat_label }}">
+{%- endif %}
+{%- endif %}
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% if page.title and seo_is_home == false and seo_paginated_home == false %}{{ page.title | xml_escape }}{% else %}{{ seo_title | xml_escape }}{% endif %}">
+<meta name="twitter:description" content="{{ seo_desc | xml_escape }}">
+<meta name="twitter:image" content="{{ seo_img_abs }}">
+
+{%- if seo_is_home %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ site.title | jsonify | replace: "\/", "/" }},
+  "description": {{ site.description | jsonify | replace: "\/", "/" }},
+  "url": {{ seo_site_url | append: "/" | jsonify | replace: "\/", "/" }},
+  "inLanguage": "pt-BR"
+}
+</script>
+{%- endif %}
+{%- if seo_is_post %}
+{%- assign seo_modified = page.last_modified_at | default: page.date -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ page.title | strip_html | truncate: 110 | jsonify | replace: "\/", "/" }},
+  "description": {{ seo_desc | jsonify | replace: "\/", "/" }},
+  "image": [{{ seo_img_abs | jsonify | replace: "\/", "/" }}],
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify | replace: "\/", "/" }},
+  "dateModified": {{ seo_modified | date_to_xmlschema | jsonify | replace: "\/", "/" }},
+  "inLanguage": "pt-BR",
+  {%- if cat_slug != "" %}
+  "articleSection": {{ cat_label | jsonify | replace: "\/", "/" }},
+  {%- endif %}
+  "author": { "@type": "Organization", "name": {{ site.title | jsonify | replace: "\/", "/" }}, "url": {{ seo_site_url | append: "/" | jsonify | replace: "\/", "/" }} },
+  "publisher": { "@type": "Organization", "name": {{ site.title | jsonify | replace: "\/", "/" }}, "url": {{ seo_site_url | append: "/" | jsonify | replace: "\/", "/" }} },
+  "mainEntityOfPage": { "@type": "WebPage", "@id": {{ seo_url | jsonify | replace: "\/", "/" }} }
+}
+</script>
+{%- endif %}
+{%- if seo_is_post or page.category_key or page.breadcrumb_name %}
+{%- assign bc_name = page.breadcrumb_name | default: page.title -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Início", "item": {{ seo_site_url | append: "/" | jsonify | replace: "\/", "/" }} }{% if seo_is_post %}{% if cat_slug != "" %},
+    { "@type": "ListItem", "position": 2, "name": {{ cat_label | jsonify | replace: "\/", "/" }}, "item": {{ seo_site_url | append: "/" | append: cat_slug | append: "/" | jsonify | replace: "\/", "/" }} },
+    { "@type": "ListItem", "position": 3, "name": {{ page.title | jsonify | replace: "\/", "/" }}, "item": {{ seo_url | jsonify | replace: "\/", "/" }} }{% else %},
+    { "@type": "ListItem", "position": 2, "name": {{ page.title | jsonify | replace: "\/", "/" }}, "item": {{ seo_url | jsonify | replace: "\/", "/" }} }{% endif %}{% else %},
+    { "@type": "ListItem", "position": 2, "name": {{ bc_name | jsonify | replace: "\/", "/" }}, "item": {{ seo_url | jsonify | replace: "\/", "/" }} }{% endif %}
+  ]
+}
+</script>
+{%- endif %}

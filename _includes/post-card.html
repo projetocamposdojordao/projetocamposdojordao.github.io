@@ -1,0 +1,36 @@
+{%- comment -%}
+  Card de post reutilizável (home, categorias e posts relacionados).
+  Uso: {% include post-card.html post=post %}
+       {% include post-card.html post=post eager=true %}  (primeiros cards visíveis)
+  Sempre renderiza uma miniatura 16:9: imagem do post ou fallback da categoria.
+{%- endcomment -%}
+{%- assign card_post = include.post -%}
+{%- include post-category.html post=card_post -%}
+{%- assign card_img = card_post.image -%}
+{%- assign card_fallback = false -%}
+{%- if card_img == nil or card_img == "" -%}
+  {%- assign card_fallback = true -%}
+  {%- if cat_slug != "" -%}{%- assign card_img = "/assets/images/thumbs/" | append: cat_slug | append: ".jpg" -%}
+  {%- else -%}{%- assign card_img = "/assets/images/thumbs/padrao.jpg" -%}{%- endif -%}
+{%- endif -%}
+<article class="card portal-card"{% if include.filterable %} data-search="{{ card_post.title | append: ' ' | append: card_post.description | downcase | xml_escape }}"{% endif %}>
+  <a href="{{ card_post.url | relative_url }}" class="card-thumb{% if card_fallback %} card-thumb--fallback{% endif %}" tabindex="-1" aria-hidden="true">
+    <img src="{{ card_img | relative_url }}" alt="" width="960" height="540" {% if include.eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+    {%- if card_fallback %}<span class="card-thumb-label">{{ cat_label }}</span>{% endif -%}
+  </a>
+  <div class="card-body">
+    {%- if cat_slug != "" -%}
+      <a class="tag" href="{{ '/' | append: cat_slug | append: '/' | relative_url }}">{{ cat_label }}</a>
+    {%- else -%}
+      <p class="tag">{{ cat_label }}</p>
+    {%- endif -%}
+    <h3><a href="{{ card_post.url | relative_url }}">{{ card_post.title | escape }}</a></h3>
+    {%- if card_post.description -%}
+      <p>{{ card_post.description | escape }}</p>
+    {%- endif -%}
+    <div class="card-footer">
+      <span>{{ card_post.date | date: "%d/%m/%Y" }}</span>
+      <a href="{{ card_post.url | relative_url }}" aria-label="Ler mais: {{ card_post.title | xml_escape }}">Ler mais</a>
+    </div>
+  </div>
+</article>

@@ -1,11 +1,22 @@
 ---
 layout: default
 ---
+{% include post-category.html post=page %}
 <section class="hero-banner post-hero">
   <div class="container">
     <div class="post-header-card">
-      {% if page.category %}
-        <p class="eyebrow">{{ page.category }}</p>
+      <nav class="breadcrumbs breadcrumbs--light" aria-label="Você está em">
+        <a href="{{ '/' | relative_url }}">Início</a>
+        {% if cat_slug != "" %}
+          <span aria-hidden="true">/</span>
+          <a href="{{ '/' | append: cat_slug | append: '/' | relative_url }}">{{ cat_label }}</a>
+        {% endif %}
+      </nav>
+
+      {% if cat_slug != "" %}
+        <p class="eyebrow"><a href="{{ '/' | append: cat_slug | append: '/' | relative_url }}">{{ cat_label }}</a></p>
+      {% elsif page.category %}
+        <p class="eyebrow">{{ page.category | join: ", " }}</p>
       {% endif %}
 
       <h1>{{ page.title }}</h1>
@@ -30,64 +41,60 @@ layout: default
 </section>
 
 <section class="content-section">
-  <div class="container">
+  <div class="container post-container">
+    {% include ad-slot.html slot_id="post-topo" format="in-article" %}
+
     <div class="post-layout">
       <article class="post-article card">
         {% if page.image %}
           <img
             src="{{ page.image | relative_url }}"
-            alt="{{ page.title }}"
+            alt="{{ page.title | xml_escape }}"
             class="post-featured-image"
+            decoding="async"
+            fetchpriority="high"
           >
         {% endif %}
 
         <div class="post-content prose">
           {{ content }}
-<section class="related-posts">
-  <div class="container">
-    <h3>Você também pode gostar</h3>
-
-    <div class="cards-grid portal-cards">
-
-      {% assign random_posts = site.posts | sample: 3 %}
-
-      {% for post in random_posts %}
-        {% if post.url != page.url %}
-          <article class="card portal-card">
-
-            {% if post.image %}
-              <a href="{{ post.url }}">
-                <img src="{{ post.image | relative_url }}" alt="{{ post.title }}" class="card-thumb">
-              </a>
-            {% endif %}
-
-            <div class="card-body">
-              <p class="tag">{{ post.category }}</p>
-
-              <h3>
-                <a href="{{ post.url }}">{{ post.title }}</a>
-              </h3>
-
-              {% if post.description %}
-                <p>{{ post.description }}</p>
-              {% endif %}
-
-              <div class="card-footer">
-                <span>{{ post.date | date: "%d/%m/%Y" }}</span>
-                <a href="{{ post.url }}">Ler mais</a>
-              </div>
-            </div>
-
-          </article>
-        {% endif %}
-      {% endfor %}
-
-    </div>
-  </div>
-</section>
-          
         </div>
       </article>
+    </div>
+
+    {% include ad-slot.html slot_id="post-fim" format="in-article" %}
+  </div>
+</section>
+
+<section class="related-posts content-section">
+  <div class="container">
+    <h2 class="related-title">Você também pode gostar</h2>
+
+    <div class="cards-grid portal-cards">
+      {% assign related_count = 0 %}
+      {% assign current_cat = cat_slug %}
+      {% if current_cat != "" %}
+        {% for post in site.posts %}
+          {% if related_count < 3 and post.url != page.url %}
+            {% include post-category.html post=post %}
+            {% if cat_slug == current_cat %}
+              {% include post-card.html post=post %}
+              {% assign related_count = related_count | plus: 1 %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if related_count < 3 %}
+        {% for post in site.posts %}
+          {% if related_count < 3 and post.url != page.url %}
+            {% include post-category.html post=post %}
+            {% unless cat_slug == current_cat and current_cat != "" %}
+              {% include post-card.html post=post %}
+              {% assign related_count = related_count | plus: 1 %}
+            {% endunless %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
     </div>
   </div>
 </section>

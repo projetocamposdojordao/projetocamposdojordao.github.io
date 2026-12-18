@@ -1,0 +1,29 @@
+{%- comment -%}
+  Normaliza a categoria de um post (include.post) para uma das 6 seções do portal.
+  Aceita category ou categories, string ou lista, com ou sem acento/maiúsculas,
+  e apelidos comuns (Acomodações, Restaurantes, Guias, Roteiros, Viagem...).
+  Saída: cat_slug (noticias|turismo|eventos|gastronomia|hospedagem|clima|"") e cat_label.
+{%- endcomment -%}
+{%- assign _p = include.post -%}
+{%- assign _raw = "" -%}
+{%- if _p.category -%}{%- assign _raw = _p.category | join: " " -%}
+{%- elsif _p.categories -%}{%- assign _raw = _p.categories | join: " " -%}
+{%- endif -%}
+{%- assign _n = _raw | downcase | replace: "-", " " | replace: "_", " " | replace: 'á','a' | replace: 'à','a' | replace: 'ã','a' | replace: 'â','a' | replace: 'é','e' | replace: 'ê','e' | replace: 'í','i' | replace: 'ó','o' | replace: 'ô','o' | replace: 'õ','o' | replace: 'ú','u' | replace: 'ç','c' | strip -%}
+{%- assign cat_slug = "" -%}
+{%- if _n contains "hosped" or _n contains "acomoda" or _n contains "pousada" or _n contains "hotel" -%}{%- assign cat_slug = "hospedagem" -%}
+{%- elsif _n contains "gastro" or _n contains "restaurante" or _n contains "comida" -%}{%- assign cat_slug = "gastronomia" -%}
+{%- elsif _n contains "evento" or _n contains "agenda" or _n contains "cultura" -%}{%- assign cat_slug = "eventos" -%}
+{%- elsif _n contains "clima" or _n contains "tempo" -%}{%- assign cat_slug = "clima" -%}
+{%- elsif _n contains "notic" -%}{%- assign cat_slug = "noticias" -%}
+{%- elsif _n contains "turis" or _n contains "guia" or _n contains "roteiro" or _n contains "viagem" or _n contains "passeio" or _n contains "campos do jordao" -%}{%- assign cat_slug = "turismo" -%}
+{%- endif -%}
+{%- case cat_slug -%}
+  {%- when "noticias" -%}{%- assign cat_label = "Notícias" -%}
+  {%- when "turismo" -%}{%- assign cat_label = "Turismo" -%}
+  {%- when "eventos" -%}{%- assign cat_label = "Eventos" -%}
+  {%- when "gastronomia" -%}{%- assign cat_label = "Gastronomia" -%}
+  {%- when "hospedagem" -%}{%- assign cat_label = "Hospedagem" -%}
+  {%- when "clima" -%}{%- assign cat_label = "Clima" -%}
+  {%- else -%}{%- assign cat_label = _raw | default: "Artigo" -%}{%- if cat_label == "" -%}{%- assign cat_label = "Artigo" -%}{%- endif -%}
+{%- endcase -%}

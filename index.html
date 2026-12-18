@@ -69,6 +69,8 @@ description: Portal com notícias, turismo, eventos e guias sobre Campos do Jord
   </div>
 </section>
 
+{% include ad-slot.html slot_id="home-apos-navegacao" format="leaderboard" %}
+
 <section class="content-section portal-news-section" id="ultimas-noticias">
   <div class="container">
     <div class="portal-news-main full-width">
@@ -81,59 +83,50 @@ description: Portal com notícias, turismo, eventos e guias sobre Campos do Jord
 
       <div class="cards-grid portal-cards">
         {% for post in paginator.posts %}
-          <article class="card portal-card">
-            {% if post.image %}
-              <a href="{{ post.url | relative_url }}" class="card-thumb">
-                <img src="{{ post.image | relative_url }}" alt="{{ post.title }}">
-              </a>
-            {% endif %}
+          {% if forloop.index <= 3 %}
+            {% include post-card.html post=post eager=true %}
+          {% else %}
+            {% include post-card.html post=post %}
+          {% endif %}
 
-            <div class="card-body">
-              <p class="tag">{{ post.category | default: 'Artigo' }}</p>
-
-              <h3>
-                <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-              </h3>
-
-              {% if post.description %}
-                <p>{{ post.description }}</p>
-              {% endif %}
-
-              <div class="card-footer">
-                <a href="{{ post.url | relative_url }}">Ler mais</a>
-              </div>
+          {% if forloop.index == 9 %}
+            <div class="inline-ad-wrapper">
+              {% include ad-slot.html slot_id="home-meio-feed" format="in-feed" %}
             </div>
-          </article>
+          {% endif %}
         {% endfor %}
       </div>
 
-<div class="jordao-pagination-outer">
-  <nav class="jordao-pagination" aria-label="Paginação dos posts">
-    {% if paginator.previous_page %}
-      <a class="jordao-pagination-control" href="{{ paginator.previous_page_path | relative_url }}#ultimas-noticias">
-        ← Anterior
-      </a>
-    {% endif %}
+      <div class="jordao-pagination-outer">
+        <nav class="jordao-pagination" aria-label="Paginação dos posts">
+          {% if paginator.previous_page %}
+            <a class="jordao-pagination-control" href="{{ paginator.previous_page_path | relative_url }}#ultimas-noticias" rel="prev">
+              ← Anterior
+            </a>
+          {% endif %}
 
-    <div class="jordao-pagination-list">
-      {% for page in (1..paginator.total_pages) %}
-        {% if page == paginator.page %}
-          <span class="jordao-pagination-item is-current">{{ page }}</span>
-        {% elsif page == 1 %}
-          <a class="jordao-pagination-item" href="{{ '/' | relative_url }}#ultimas-noticias">{{ page }}</a>
-        {% else %}
-          <a class="jordao-pagination-item" href="{{ site.paginate_path | replace: ':num', page | relative_url }}#ultimas-noticias">{{ page }}</a>
-        {% endif %}
-      {% endfor %}
+          <div class="jordao-pagination-list">
+            {% for page in (1..paginator.total_pages) %}
+              {% if page == paginator.page %}
+                <span class="jordao-pagination-item is-current" aria-current="page">{{ page }}</span>
+              {% elsif page == 1 %}
+                <a class="jordao-pagination-item" href="{{ '/' | relative_url }}#ultimas-noticias">{{ page }}</a>
+              {% else %}
+                <a class="jordao-pagination-item" href="{{ site.paginate_path | replace: ':num', page | relative_url }}#ultimas-noticias">{{ page }}</a>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {% if paginator.next_page %}
+            <a class="jordao-pagination-control" href="{{ paginator.next_page_path | relative_url }}#ultimas-noticias" rel="next">
+              Próxima →
+            </a>
+          {% endif %}
+        </nav>
+      </div>
     </div>
-
-    {% if paginator.next_page %}
-      <a class="jordao-pagination-control" href="{{ paginator.next_page_path | relative_url }}#ultimas-noticias">
-        Próxima →
-      </a>
-    {% endif %}
-  </nav>
-</div>
+  </div>
+</section>
 
 <section class="content-section tinted">
   <div class="container three-cols">
@@ -159,3 +152,7 @@ description: Portal com notícias, turismo, eventos e guias sobre Campos do Jord
     </div>
   </div>
 </section>
+
+<div class="container">
+  {% include ad-slot.html slot_id="home-antes-rodape" format="leaderboard" %}
+</div>

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% if page.title %}{{ page.title }} | {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
-  <meta name="description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
+  {% include seo.html %}
+  <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
 <body>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="/">
+      <a class="logo" href="{{ '/' | relative_url }}" aria-label="Campos do Jordão – página inicial">
         <span class="logo-mark">CJ</span>
         <span class="logo-text">
           <strong>Campos do Jordão</strong>
@@ -20,12 +20,15 @@
       </a>
 
       <nav class="nav" aria-label="Principal">
-        <a href="/">Início</a>
-        <a href="/noticias/">Notícias</a>
-        <a href="/turismo/">Turismo</a>
-        <a href="/eventos/">Eventos</a>
-        <a href="/sobre/">Sobre</a>
-        <a href="/contato/">Contato</a>
+        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Início</a>
+        <a href="{{ '/noticias/' | relative_url }}"{% if page.url == '/noticias/' %} aria-current="page"{% endif %}>Notícias</a>
+        <a href="{{ '/turismo/' | relative_url }}"{% if page.url == '/turismo/' %} aria-current="page"{% endif %}>Turismo</a>
+        <a href="{{ '/eventos/' | relative_url }}"{% if page.url == '/eventos/' %} aria-current="page"{% endif %}>Eventos</a>
+        <a href="{{ '/gastronomia/' | relative_url }}"{% if page.url == '/gastronomia/' %} aria-current="page"{% endif %}>Gastronomia</a>
+        <a href="{{ '/hospedagem/' | relative_url }}"{% if page.url == '/hospedagem/' %} aria-current="page"{% endif %}>Hospedagem</a>
+        <a href="{{ '/clima/' | relative_url }}"{% if page.url == '/clima/' %} aria-current="page"{% endif %}>Clima</a>
+        <a href="{{ '/sobre/' | relative_url }}"{% if page.url == '/sobre/' %} aria-current="page"{% endif %}>Sobre</a>
+        <a href="{{ '/contato/' | relative_url }}"{% if page.url == '/contato/' %} aria-current="page"{% endif %}>Contato</a>
       </nav>
     </div>
   </header>
@@ -43,16 +46,19 @@
       <div>
         <h3>Seções</h3>
         <ul>
-          <li><a href="/noticias/">Notícias</a></li>
-          <li><a href="/turismo/">Turismo</a></li>
-          <li><a href="/eventos/">Eventos</a></li>
+          <li><a href="{{ '/noticias/' | relative_url }}">Notícias</a></li>
+          <li><a href="{{ '/turismo/' | relative_url }}">Turismo</a></li>
+          <li><a href="{{ '/eventos/' | relative_url }}">Eventos</a></li>
+          <li><a href="{{ '/gastronomia/' | relative_url }}">Gastronomia</a></li>
+          <li><a href="{{ '/hospedagem/' | relative_url }}">Hospedagem</a></li>
+          <li><a href="{{ '/clima/' | relative_url }}">Clima</a></li>
         </ul>
       </div>
       <div>
         <h3>Institucional</h3>
         <ul>
-          <li><a href="/sobre/">Sobre</a></li>
-          <li><a href="/contato/">Contato</a></li>
+          <li><a href="{{ '/sobre/' | relative_url }}">Sobre</a></li>
+          <li><a href="{{ '/contato/' | relative_url }}">Contato</a></li>
         </ul>
       </div>
     </div>
