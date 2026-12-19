@@ -1,6 +1,6 @@
 title: Campos do Jordão
 description: Notícias, turismo, eventos e guias sobre Campos do Jordão
-url: "https://projetocamposdojordao.github.io"
+url: "https://camposdojordao.blog.br"  # domínio público (projetocamposdojordao.github.io redireciona para cá)
 baseurl: ""
 lang: pt-BR
 timezone: America/Sao_Paulo
@@ -16,3 +16,4 @@ plugins:
 collections:
   posts:
     output: true
+og_image: /assets/images/campos-do-jordao-destaque.jpg

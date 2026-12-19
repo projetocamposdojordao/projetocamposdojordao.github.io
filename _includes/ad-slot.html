@@ -1,0 +1,37 @@
+{%- comment -%}
+  Espaço de anúncio reutilizável, com altura reservada (evita CLS).
+  Uso:
+    {% include ad-slot.html slot_id="home-topo" format="leaderboard" %}
+    {% include ad-slot.html slot_id="home-meio" format="in-feed" %}
+    {% include ad-slot.html slot_id="lateral" format="sidebar" %}
+    {% include ad-slot.html slot_id="post-fim" format="in-article" %}
+  format: leaderboard | in-feed | sidebar | in-article
+  label:  texto acima do espaço (padrão "Publicidade")
+
+  COMO ATIVAR UM ANÚNCIO:
+  1) Google AdSense: descomente o bloco <ins class="adsbygoogle"> abaixo e preencha
+     data-ad-client (ca-pub-XXXX) e data-ad-slot. O script do AdSense deve ser
+     incluído uma única vez no <head> de _layouts/default.html.
+  2) Anunciante local direto: substitua o placeholder por
+     <a href="URL_DO_ANUNCIANTE" rel="sponsored noopener" target="_blank">
+       <img src="/assets/images/banner-do-anunciante.jpg" alt="Nome do anunciante" width=".." height="..">
+     </a>
+  Enquanto não houver anúncio, o espaço mostra um aviso discreto "Espaço reservado".
+{%- endcomment -%}
+{%- assign ad_format = include.format | default: "leaderboard" -%}
+{%- assign ad_label = include.label | default: "Publicidade" -%}
+<aside class="ad-slot ad-slot--{{ ad_format }}" id="ad-{{ include.slot_id | default: ad_format }}" data-ad-slot-id="{{ include.slot_id | default: ad_format }}" aria-label="{{ ad_label | xml_escape }}">
+  <span class="ad-slot__label">{{ ad_label }}</span>
+  <div class="ad-slot__box">
+    <!--
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+    <span class="ad-slot__placeholder">Espaço reservado para anúncio</span>
+  </div>
+</aside>

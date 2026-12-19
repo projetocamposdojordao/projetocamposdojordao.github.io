@@ -1,0 +1,104 @@
+---
+layout: default
+---
+{%- assign cat_key = page.category_key -%}
+{%- assign cat_posts_count = 0 -%}
+<section class="page-hero compact">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Você está em">
+      <a href="{{ '/' | relative_url }}">Início</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ page.title }}</span>
+    </nav>
+    {% if page.eyebrow %}<p class="eyebrow">{{ page.eyebrow }}</p>{% endif %}
+    <h1>{{ page.heading | default: page.title }}</h1>
+    {% if page.lead %}<p class="lead">{{ page.lead }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="content-section category-listing">
+  <div class="container">
+    <div class="category-toolbar">
+      <p class="category-count" id="category-count" aria-live="polite"></p>
+      <div class="category-search">
+        <label class="visually-hidden" for="category-filter">Buscar nesta categoria</label>
+        <input type="search" id="category-filter" placeholder="Buscar em {{ page.title }}…" autocomplete="off">
+      </div>
+    </div>
+
+    <nav class="category-chips" aria-label="Outras categorias">
+      {% assign chips = "noticias:Notícias,turismo:Turismo,eventos:Eventos,gastronomia:Gastronomia,hospedagem:Hospedagem,clima:Clima" | split: "," %}
+      {% for chip in chips %}
+        {% assign parts = chip | split: ":" %}
+        <a href="{{ '/' | append: parts[0] | append: '/' | relative_url }}" class="category-chip{% if parts[0] == cat_key %} is-current{% endif %}"{% if parts[0] == cat_key %} aria-current="page"{% endif %}>{{ parts[1] }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="cards-grid portal-cards" id="category-grid" data-page-size="{{ page.page_size | default: 18 }}">
+      {% for post in site.posts %}
+        {% include post-category.html post=post %}
+        {% if cat_slug == cat_key %}
+          {% assign cat_posts_count = cat_posts_count | plus: 1 %}
+          {% include post-card.html post=post filterable=true %}
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if cat_posts_count == 0 %}
+      <p class="category-empty">Ainda não há posts publicados nesta categoria.</p>
+    {% endif %}
+    <p class="category-empty" id="category-no-results" hidden>Nenhum post encontrado para essa busca.</p>
+
+    <div class="category-more-wrap">
+      <button type="button" class="btn btn-primary category-more" id="category-more" hidden>Mostrar mais posts</button>
+    </div>
+
+    {% include ad-slot.html slot_id="categoria-rodape" format="leaderboard" %}
+  </div>
+</section>
+
+<script>
+(function () {
+  var grid = document.getElementById('category-grid');
+  if (!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.portal-card'));
+  var size = parseInt(grid.getAttribute('data-page-size'), 10) || 18;
+  var shown = size;
+  var input = document.getElementById('category-filter');
+  var more = document.getElementById('category-more');
+  var count = document.getElementById('category-count');
+  var none = document.getElementById('category-no-results');
+  var norm = function (s) {
+    s = (s || '').toLowerCase();
+    return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s;
+  };
+  cards.forEach(function (c) { c.setAttribute('data-norm', norm(c.getAttribute('data-search'))); });
+  function render() {
+    var q = norm(input ? input.value.trim() : '');
+    var terms = q ? q.split(/\s+/) : [];
+    var matched = 0, visible = 0;
+    cards.forEach(function (c) {
+      var ok = terms.every(function (t) { return c.getAttribute('data-norm').indexOf(t) !== -1; });
+      if (ok) matched++;
+      var show = ok && (terms.length > 0 || matched <= shown);
+      c.hidden = !show;
+      if (show) visible++;
+    });
+    if (count) {
+      count.textContent = cards.length === 0 ? '' :
+        (terms.length ? matched + (matched === 1 ? ' post encontrado' : ' posts encontrados') :
+        'Mostrando ' + visible + ' de ' + cards.length + (cards.length === 1 ? ' post' : ' posts'));
+    }
+    if (none) none.hidden = !(terms.length && matched === 0);
+    if (more) more.hidden = terms.length > 0 || shown >= cards.length;
+  }
+  if (more) more.addEventListener('click', function () {
+    shown += size;
+    render();
+    var next = cards.filter(function (c) { return !c.hidden; })[shown - size];
+    if (next) { var a = next.querySelector('h3 a'); if (a) a.focus({ preventScroll: true }); }
+  });
+  if (input) input.addEventListener('input', render);
+  render();
+})();
+</script>

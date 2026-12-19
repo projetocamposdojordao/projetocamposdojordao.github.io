@@ -1,0 +1,35 @@
+---
+layout: null
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{{ '/' | absolute_url }}</loc>
+  </url>
+{%- assign seen = "|" -%}
+{%- for p in site.pages -%}
+  {%- if p.sitemap != false and p.url != '/' and p.url != '/sitemap.xml' and p.url != '/robots.txt' -%}
+    {%- assign abs = p.url | absolute_url -%}
+    {%- assign key = abs | prepend: "|" | append: "|" -%}
+    {%- unless seen contains key -%}
+      {%- assign seen = seen | append: abs | append: "|" -%}
+  <url>
+    <loc>{{ abs }}</loc>{% if p.last_modified_at %}
+    <lastmod>{{ p.last_modified_at | date: "%Y-%m-%d" }}</lastmod>{% endif %}
+  </url>
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for post in site.posts -%}
+  {%- assign abs = post.url | absolute_url -%}
+  {%- assign key = abs | prepend: "|" | append: "|" -%}
+  {%- unless seen contains key -%}
+    {%- assign seen = seen | append: abs | append: "|" -%}
+  <url>
+    <loc>{{ abs }}</loc>
+    <lastmod>{{ post.last_modified_at | default: post.date | date: "%Y-%m-%d" }}</lastmod>
+  </url>
+  {%- endunless -%}
+{%- endfor %}
+</urlset>
